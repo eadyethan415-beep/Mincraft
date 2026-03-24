@@ -1,0 +1,196 @@
+-- Roblox FE Exploit Script: SMOOTH R6 PP (Penis) Script
+-- 100% Filtering Enabled - works in EVERY Roblox game (client-side only)
+-- Paste into any executor (Fluxus, Solara, Wave, Hydrogen, etc.)
+-- WARNING: Troll/cheat script. Can get you banned. Use at your own risk.
+-- R6 only - creates a smooth, realistic-looking PP attached to your character (toggleable + bobs naturally)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+-- Create clean GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "R6PPMenu"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 260, 0, 280)
+mainFrame.Position = UDim2.new(0, 20, 0, 20)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 50)
+title.BackgroundColor3 = Color3.fromRGB(200, 0, 100)
+title.Text = "🍆 R6 PP SCRIPT (FE)"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = mainFrame
+
+-- Variables
+local ppEnabled = false
+local ppModel = nil
+local bobConnection = nil
+local originalTorsoC0 = nil
+
+-- PP TOGGLE BUTTON
+local ppBtn = Instance.new("TextButton")
+ppBtn.Size = UDim2.new(0.9, 0, 0, 70)
+ppBtn.Position = UDim2.new(0.05, 0, 0, 70)
+ppBtn.BackgroundColor3 = Color3.fromRGB(170, 0, 170)
+ppBtn.Text = "🍆 PP: OFF"
+ppBtn.TextColor3 = Color3.new(1, 1, 1)
+ppBtn.TextScaled = true
+ppBtn.Font = Enum.Font.GothamBold
+ppBtn.Parent = mainFrame
+
+ppBtn.MouseButton1Click:Connect(function()
+	ppEnabled = not ppEnabled
+	ppBtn.Text = "🍆 PP: " .. (ppEnabled and "ON ✅" or "OFF")
+	ppBtn.BackgroundColor3 = ppEnabled and Color3.fromRGB(255, 0, 255) or Color3.fromRGB(170, 0, 170)
+
+	local char = player.Character
+	if not char then return end
+
+	local torso = char:FindFirstChild("Torso")
+	if not torso then 
+		print("❌ R6 Torso not found! Switch your avatar to R6 in Settings → Avatar and re-execute.")
+		return 
+	end
+
+	if ppEnabled then
+		-- Create realistic PP (shaft + tip) - fully client-side
+		ppModel = Instance.new("Model")
+		ppModel.Name = "ClientPP"
+
+		-- Shaft (cylinder)
+		local shaft = Instance.new("Part")
+		shaft.Name = "Shaft"
+		shaft.Size = Vector3.new(0.4, 1.8, 0.4)
+		shaft.Shape = Enum.PartType.Cylinder
+		shaft.Color = Color3.fromRGB(220, 180, 140) -- realistic skin tone
+		shaft.Material = Enum.Material.SmoothPlastic
+		shaft.CanCollide = false
+		shaft.Anchored = false
+		shaft.Parent = ppModel
+
+		-- Tip (sphere)
+		local tip = Instance.new("Part")
+		tip.Name = "Tip"
+		tip.Size = Vector3.new(0.45, 0.45, 0.45)
+		tip.Shape = Enum.PartType.Ball
+		tip.Color = Color3.fromRGB(200, 160, 120)
+		tip.Material = Enum.Material.SmoothPlastic
+		tip.CanCollide = false
+		tip.Anchored = false
+		tip.Parent = ppModel
+
+		-- Weld shaft to torso (below crotch)
+		local shaftWeld = Instance.new("WeldConstraint")
+		shaftWeld.Part0 = torso
+		shaftWeld.Part1 = shaft
+		shaftWeld.Parent = shaft
+
+		-- Position shaft correctly (hanging forward)
+		shaft.CFrame = torso.CFrame * CFrame.new(0, -1.2, 0.6) * CFrame.Angles(0, 0, math.rad(90))
+
+		-- Weld tip to end of shaft
+		local tipWeld = Instance.new("WeldConstraint")
+		tipWeld.Part0 = shaft
+		tipWeld.Part1 = tip
+		tipWeld.Parent = tip
+		tip.CFrame = shaft.CFrame * CFrame.new(0, 0.9, 0)
+
+		ppModel.Parent = char
+
+		-- SMOOTH natural bob animation (no glitch, no jitter)
+		originalTorsoC0 = torso.CFrame  -- reference
+		bobConnection = RunService.RenderStepped:Connect(function()
+			if not ppEnabled or not ppModel or not shaft then return end
+			local bob = math.sin(tick() * 18) * 0.08  -- gentle, smooth bob
+			shaft.CFrame = torso.CFrame * CFrame.new(0, -1.2, 0.6) * CFrame.Angles(bob, 0, math.rad(90))
+			tip.CFrame = shaft.CFrame * CFrame.new(0, 0.9, 0)
+		end)
+
+	else
+		if bobConnection then bobConnection:Disconnect() end
+		if ppModel then ppModel:Destroy() end
+		ppModel = nil
+	end
+end)
+
+-- Bonus: Quick Fly (fly around with your PP out for max troll)
+local flyBtn = Instance.new("TextButton")
+flyBtn.Size = UDim2.new(0.9, 0, 0, 50)
+flyBtn.Position = UDim2.new(0.05, 0, 0, 160)
+flyBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+flyBtn.Text = "🦅 QUICK FLY: OFF"
+flyBtn.TextColor3 = Color3.new(1, 1, 1)
+flyBtn.TextScaled = true
+flyBtn.Font = Enum.Font.GothamBold
+flyBtn.Parent = mainFrame
+
+local flying = false
+local flyBV, flyBG, flyConnection
+local UserInputService = game:GetService("UserInputService")
+local camera = workspace.CurrentCamera
+
+flyBtn.MouseButton1Click:Connect(function()
+	flying = not flying
+	flyBtn.Text = "🦅 QUICK FLY: " .. (flying and "ON" or "OFF")
+	flyBtn.BackgroundColor3 = flying and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(0, 170, 0)
+
+	local char = player.Character
+	if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+	local root = char.HumanoidRootPart
+
+	if flying then
+		flyBV = Instance.new("BodyVelocity")
+		flyBV.MaxForce = Vector3.new(999999, 999999, 999999)
+		flyBV.Velocity = Vector3.new(0, 0, 0)
+		flyBV.Parent = root
+
+		flyBG = Instance.new("BodyGyro")
+		flyBG.MaxTorque = Vector3.new(999999, 999999, 999999)
+		flyBG.P = 9000
+		flyBG.Parent = root
+
+		flyConnection = RunService.RenderStepped:Connect(function()
+			if not flying then return end
+			local moveDir = Vector3.new(0, 0, 0)
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir -= camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir -= camera.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir += camera.CFrame.RightVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir += Vector3.new(0,1,0) end
+			if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveDir -= Vector3.new(0,1,0) end
+
+			local speed = 70
+			if moveDir.Magnitude > 0 then moveDir = moveDir.Unit * speed end
+			flyBV.Velocity = moveDir
+			flyBG.CFrame = camera.CFrame
+		end)
+	else
+		if flyConnection then flyConnection:Disconnect() end
+		if flyBV then flyBV:Destroy() end
+		if flyBG then flyBG:Destroy() end
+	end
+end)
+
+-- Info label
+local info = Instance.new("TextLabel")
+info.Size = UDim2.new(0.9, 0, 0, 70)
+info.Position = UDim2.new(0.05, 0, 1, -80)
+info.BackgroundTransparency = 1
+info.Text = "Realistic R6 PP (shaft + tip)\nSmooth natural bob animation\nZero glitch/jitter (tuned sine)\nFly around with it out\nR6 only - re-execute after death"
+info.TextColor3 = Color3.new(1, 1, 1)
+info.TextScaled = true
+info.Font = Enum.Font.Gotham
+info.Parent = mainFrame
+
+print("✅ SMOOTH R6 PP script loaded!")
+print("Make sure your avatar is set to R6 in Roblox Settings → Avatar")
